@@ -116,7 +116,7 @@ function logged_in_check() {
     }
 }
 function user_data_check(){
-    echo $_SESSION['user_id']."<br>".
+    echo    $_SESSION['user_id']."<br>".
             $_SESSION['login']."<br>".
             $_SESSION['rola']."<br>".
             $_SESSION['imie']."<br>".
@@ -198,6 +198,48 @@ function check_if_admin() {
 function przekieruj($url) {
     header("Location: $url");
     exit;
+}
+
+function get_data($id){
+
+    $conn = db_connect(); // from ./config.php
+
+    if (!$conn) {
+        // error handling shit
+        die("Connection failed: " . mysqli_connect_error());
+    }
+    
+    // query for the SQL request
+    $query="SELECT * FROM places JOIN users ON places.user_id=users.user_id WHERE places.place_id=".$id.";";
+    $result = mysqli_query($conn, $query);
+    $row = mysqli_fetch_assoc($result);
+
+        $_SESSION['id']                 = $row['place_id'];
+        $_SESSION['name']               = $row['name'];
+        $_SESSION['type']               = $row['type'];
+        $_SESSION['city']               = $row['city'];
+        $_SESSION['street']             = $row['street'];
+        $_SESSION['street_number']      = $row['street_number'];
+        $_SESSION['note']               = $row['note'];
+        $_SESSION['user_id']            = $row['user_id'];
+    
+    mysqli_close($conn);
+}
+
+function get_place_header(){
+    echo '
+        <!DOCTYPE html>
+        <html lang="en">
+        <head>
+            <meta charset="UTF-8">
+            <meta name="viewport" content="width=device-width, initial-scale=1.0">
+            <title>'.$_SESSION['name'].'</title>
+            <link rel="stylesheet" href="./style.css">
+        </head>
+        <body>
+            <h1 class="Margin-4 FontSize-5 Uppercase">'.$_SESSION['name'].'</h1>
+            <main class="Margin-4 Padding-2">
+        ';
 }
 
 ?>
