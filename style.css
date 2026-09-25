@@ -33,6 +33,13 @@ input{
     border-color: var(--inner-background-color);
     border-style: solid;
 }
+a{
+    text-decoration: none;
+    color: var(--text-color);
+}
+a::after{
+    color: var(--inner-background-color);
+}
 
 .NoBorder{
     border-style: hidden;

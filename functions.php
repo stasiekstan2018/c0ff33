@@ -2,12 +2,14 @@
 require_once('./config.php');
 
 
-function kafelek($id, $name){
+function kafelek($id, $name, $type){
     echo '
         <section class="Flex JustSpaceBetween AlignCenter Padding-2 Margin-1 DarkBg">
-            <div class="Flex AlignCenter">
-                <p class="FontSize-2 Margin-1">',$name,'</p>
-            </div>
+            <a href="http://127.0.0.1/c0ff33/place.php?id='.$id.'">
+                <div class="Flex AlignCenter">
+                    <p class="FontSize-2 Margin-1">'.$name.'</p>
+                </div>
+            </a>
         </section>
         ';
 }
@@ -46,7 +48,7 @@ function get_stuff($type_changer='null'){
     $query="SELECT * FROM places JOIN users ON places.user_id=users.user_id WHERE places.type='".$type_changer."';";
     $result = mysqli_query($conn, $query);
     while ($row = mysqli_fetch_assoc($result)){
-            kafelek($row['place_id'],$row['name']);
+            kafelek($row['place_id'],$row['name'],$row['type']);
         }
 
     // przykładowy insert z danymi do tabeli:
