@@ -22,20 +22,8 @@ require_once('./functions.php');
         // types:
         // 'restaurant','cafe','shop','fun_stuff','other'
 
-        if(isset($_GET['Restauracje'])){
-            $type='restaurant';
-        }
-        else if(isset($_GET['Kawiarnie'])){
-            $type='cafe';
-        }
-        else if(isset($_GET['Sklepy'])){
-            $type='shop';
-        }
-        else if(isset($_GET['Fikusne'])){
-            $type='fun_stuff';
-        }
-        else if(isset($_GET['Inne'])){
-            $type='other';
+        if(isset($_GET['type'])){
+            $type=$_GET['type'];
         }
         get_stuff($type);
         ?>

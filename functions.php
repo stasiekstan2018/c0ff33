@@ -15,15 +15,21 @@ function kafelek($id, $name, $type){
 }
 
 function type_select(){
+    $conn = db_connect(); // from ./config.php
+
+    if (!$conn) {
+        // error handling shit
+        die("Connection failed: " . mysqli_connect_error());
+    }
     echo '
-            <section class="Flex JustSpaceBetween AlignCenter PaddingSide-6 Margin-1 DarkBg">
-                <form action="" method="GET" class="Flex JustSpaceBetween AlignCenter Padding-2">
-                    <input type="submit" class="Flex JustSpaceBetween AlignCenter Padding-2 Margin-2 Width-10vw FontSize-1" value="Restauracje" name="Restauracje">
-                    <input type="submit" class="Flex JustSpaceBetween AlignCenter Padding-2 Margin-2 Width-10vw FontSize-1" value="Kawiarnie" name="Kawiarnie">
-                    <input type="submit" class="Flex JustSpaceBetween AlignCenter Padding-2 Margin-2 Width-10vw FontSize-1" value="Sklepy" name="Sklepy">
-                    <input type="submit" class="Flex JustSpaceBetween AlignCenter Padding-2 Margin-2 Width-10vw FontSize-1" value="Fikuśne" name="Fikusne">
-                    <input type="submit" class="Flex JustSpaceBetween AlignCenter Padding-2 Margin-2 Width-10vw FontSize-1" value="Inne" name="Inne">
-                </form>
+            <section class="PaddingSide-6 Margin-1 DarkBg">
+                <form action="" method="GET" class="Flex JustSpaceBetween Padding-2">';
+        $query="SELECT DISTINCT place_type.type_name FROM place_type;";
+        $result = mysqli_query($conn, $query);
+        while ($row = mysqli_fetch_assoc($result)){
+            echo '<input type="submit" class=" Padding-2  Width-10vw FontSize-1" value="'.$row['type_name'].'" name="type">';
+        }
+    echo        '</form>
             </section>
         ';
 }
@@ -45,11 +51,11 @@ function get_stuff($type_changer='null'){
     type_select();
     
     // query for the SQL request
-    $query="SELECT * FROM places JOIN users ON places.user_id=users.user_id WHERE places.type='".$type_changer."';";
+    $query="SELECT * FROM places JOIN users ON places.user_id=users.user_id JOIN place_type on places.type=place_type.type_id WHERE place_type.type_name LIKE '".$type_changer."';";
     $result = mysqli_query($conn, $query);
     while ($row = mysqli_fetch_assoc($result)){
-            kafelek($row['place_id'],$row['name'],$row['type']);
-        }
+        kafelek($row['place_id'],$row['name'],$row['type']);
+    }
 
     // przykładowy insert z danymi do tabeli:
 

@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: localhost
--- Generation Time: Oct 07, 2026 at 03:26 PM
+-- Generation Time: Oct 16, 2026 at 10:26 AM
 -- Server version: 10.4.28-MariaDB
 -- PHP Version: 8.2.4
 
@@ -30,7 +30,7 @@ SET time_zone = "+00:00";
 CREATE TABLE `places` (
   `place_id` int(8) NOT NULL,
   `name` varchar(255) NOT NULL,
-  `type` enum('restaurant','cafe','shop','fun_stuff','other') NOT NULL,
+  `type` int(255) NOT NULL,
   `city` varchar(100) DEFAULT NULL,
   `street` varchar(100) DEFAULT NULL,
   `street_number` int(3) DEFAULT NULL,
@@ -43,10 +43,32 @@ CREATE TABLE `places` (
 --
 
 INSERT INTO `places` (`place_id`, `name`, `type`, `city`, `street`, `street_number`, `note`, `user_id`) VALUES
-(1, 'Herbaciarnia Kocie Oczy', 'cafe', 'Łódź', 'Piotrkowska', 25, 'dobra herbata -- kotki', 1),
-(2, 'Herbaciarnia Kocie Oczy', 'cafe', 'Łódź', 'Piotrkowska', 25, 'dobra herbata -- kotki', 1),
-(3, 'Herbaciarnia Kocie Oczy', 'cafe', 'Łódź', 'Piotrkowska', 25, 'dobra herbata -- kotki', 1),
-(4, 'Herbaciarnia Kocie Oczy', 'cafe', 'Łódź', 'Piotrkowska', 25, 'dobra herbata -- kotki', 1);
+(1, 'Herbaciarnia Kocie Oczy', 2, 'Łódź', 'Piotrkowska', 25, 'dobra herbata -- kotki', 1),
+(2, 'Herbaciarnia Kocie Oczy', 2, 'Łódź', 'Piotrkowska', 25, 'dobra herbata -- kotki', 1),
+(3, 'Herbaciarnia Kocie Oczy', 2, 'Łódź', 'Piotrkowska', 25, 'dobra herbata -- kotki', 1),
+(4, 'Herbaciarnia Kocie Oczy', 2, 'Łódź', 'Piotrkowska', 25, 'dobra herbata -- kotki', 1);
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `place_type`
+--
+
+CREATE TABLE `place_type` (
+  `type_id` int(8) NOT NULL,
+  `type_name` varchar(255) DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+--
+-- Dumping data for table `place_type`
+--
+
+INSERT INTO `place_type` (`type_id`, `type_name`) VALUES
+(1, 'Restauracje'),
+(2, 'Kawiarnie'),
+(3, 'Sklepy'),
+(4, 'Fikusne'),
+(5, 'Inne');
 
 -- --------------------------------------------------------
 
@@ -78,7 +100,14 @@ INSERT INTO `users` (`user_id`, `username`, `hashes`, `is_allowed`, `is_admin`) 
 --
 ALTER TABLE `places`
   ADD PRIMARY KEY (`place_id`),
-  ADD KEY `user_id` (`user_id`);
+  ADD KEY `user_id` (`user_id`),
+  ADD KEY `type` (`type`);
+
+--
+-- Indexes for table `place_type`
+--
+ALTER TABLE `place_type`
+  ADD PRIMARY KEY (`type_id`);
 
 --
 -- Indexes for table `users`
@@ -97,6 +126,12 @@ ALTER TABLE `places`
   MODIFY `place_id` int(8) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=5;
 
 --
+-- AUTO_INCREMENT for table `place_type`
+--
+ALTER TABLE `place_type`
+  MODIFY `type_id` int(8) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=7;
+
+--
 -- AUTO_INCREMENT for table `users`
 --
 ALTER TABLE `users`
@@ -110,7 +145,8 @@ ALTER TABLE `users`
 -- Constraints for table `places`
 --
 ALTER TABLE `places`
-  ADD CONSTRAINT `places_ibfk_1` FOREIGN KEY (`user_id`) REFERENCES `users` (`user_id`);
+  ADD CONSTRAINT `places_ibfk_1` FOREIGN KEY (`user_id`) REFERENCES `users` (`user_id`),
+  ADD CONSTRAINT `places_ibfk_2` FOREIGN KEY (`type`) REFERENCES `place_type` (`type_id`);
 COMMIT;
 
 /*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;
