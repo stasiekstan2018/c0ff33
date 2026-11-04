@@ -13,19 +13,23 @@ require_once('./functions.php');
     <link rel="stylesheet" href="./style.css">
 </head>
 <body>
-    <h1 class="Margin-4 FontSize-5">C0FF33</h1>
+    <h1 class="Margin-4 FontSize-4">
+        <a href="./index.php">C0FF33</a>
+    </h1>
     <main class="Margin-4 Padding-2">
 
         <?php
         $type='null';
 
-        // types:
+        // types(deprecated):
         // 'restaurant','cafe','shop','fun_stuff','other'
 
         if(isset($_GET['type'])){
-            $type=$_GET['type'];
+            get_stuff($_GET['type']);
         }
-        get_stuff($type);
+        else{
+            get_stuff();
+        }
         ?>
 
         <!-- <form action="" method="POST" class="Flex JustSpaceBetween AlignCenter Padding-2">

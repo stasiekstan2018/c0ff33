@@ -22,7 +22,7 @@ function type_select(){
         die("Connection failed: " . mysqli_connect_error());
     }
     echo '
-            <section class="PaddingSide-6 Margin-1 DarkBg">
+            <section class="PaddingSide-6 Margin-1 VeryDarkBg">
                 <form action="" method="GET" class="Flex JustSpaceBetween Padding-2">';
         $query="SELECT DISTINCT place_type.type_name FROM place_type;";
         $result = mysqli_query($conn, $query);
@@ -34,7 +34,7 @@ function type_select(){
         ';
 }
 
-function get_stuff($type_changer='null'){
+function get_stuff($type_changer=null){
     $conn = db_connect(); // from ./config.php
 
     if (!$conn) {
@@ -49,9 +49,13 @@ function get_stuff($type_changer='null'){
         //         kafelek(0,'suma.png','Suma miniaczy',$row['suma']);
         //     }
     type_select();
-    
-    // query for the SQL request
-    $query="SELECT * FROM places JOIN users ON places.user_id=users.user_id JOIN place_type on places.type=place_type.type_id WHERE place_type.type_name LIKE '".$type_changer."';";
+    if($type_changer!=null){
+        // query for the SQL request
+        $query="SELECT * FROM places JOIN users ON places.user_id=users.user_id JOIN place_type on places.type=place_type.type_id WHERE place_type.type_name LIKE '".$type_changer."';";
+    }
+    else{
+        $query="SELECT * FROM places JOIN users ON places.user_id=users.user_id JOIN place_type on places.type=place_type.type_id;";
+    }
     $result = mysqli_query($conn, $query);
     while ($row = mysqli_fetch_assoc($result)){
         kafelek($row['place_id'],$row['name'],$row['type']);

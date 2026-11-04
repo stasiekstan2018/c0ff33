@@ -1,8 +1,11 @@
 :root{
-    --background-color:#215275;
     /* --background-color:red; */
-    --inner-background-color:#559CCF;
-    --text-color:#D7EAF5;
+    --background-color:#3d2c24;
+    --background-color-inner:#665146; 
+    --background-color-between:#e8e3e0;
+    --text-color:var(--background-color-between);
+    --text-color-title:var(--background-color-inner);
+    --border-radius:10px;
 }
 *{
     padding: 0;
@@ -17,28 +20,38 @@ body{
     color: var(--text-color);
 }
 main{
-    background-color: var(--inner-background-color);
-    border-radius: 50px;
+    background-color: var(--background-color-between);
+    border-radius: var(--border-radius);
 }
 section{
-    border-color: var(--text-color);
+    border-color: var(--background-color-inner);
     border-style: solid;
     border-width: 2px;
-    border-radius: 50px;
+    border-radius: var(--border-radius);
 }
 input{
-    border-radius: 50px;
-    background-color: var(--text-color);
-    color: var(--inner-background-color);
-    border-color: var(--inner-background-color);
+    border-radius: var(--border-radius);
+    background-color: var(--background-color-inner);
+    color: var(--text-color);
+    border-color: var(--background-color-between);
     border-style: solid;
+}
+h1{
+    background-color: var(--background-color-between);
+    color: var(--text-color-title);
+    padding: 1vw;
+    width: fit-content;
+    border-radius: var(--border-radius);
+}
+h1 a{
+    color: var(--text-color-title);
 }
 a{
     text-decoration: none;
     color: var(--text-color);
 }
 a::after{
-    color: var(--inner-background-color);
+    color: var(--text-color);
 }
 
 .Uppercase{
@@ -51,10 +64,13 @@ a::after{
     flex-direction: column;
 }
 .LightBg{
-    background-color: var(--inner-background-color);
+    background-color: var(--background-color-between);
+}
+.VeryDarkBg{
+    background-color: var(--background-color);
 }
 .DarkBg{
-    background-color: var(--background-color);
+    background-color: var(--background-color-inner);
 }
 .PfpWrapper{
     width: 5vw;
@@ -115,6 +131,9 @@ a::after{
 }
 .FontSize-5{
     font-size: 5rem;
+}
+.FontSize-4{
+    font-size: 4rem;
 }
 .FontSize-2{
     font-size: 2rem;
