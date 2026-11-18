@@ -2,23 +2,8 @@
 require_once('./config.php');
 require_once('./functions.php');
 
-?>
+get_header();
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>c0ff33</title>
-    <link rel="stylesheet" href="./style.css">
-</head>
-<body>
-    <h1 class="Margin-4 FontSize-4">
-        <a href="./index.php">C0FF33</a>
-    </h1>
-    <main class="Margin-4 Padding-2">
-
-        <?php
         $type='null';
 
         // types(deprecated):

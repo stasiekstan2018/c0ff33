@@ -1,6 +1,29 @@
 <?php
 require_once('./config.php');
 
+function get_header(){
+    if(isset($_SESSION['name'])){
+        $title=$_SESSION['name'];
+    }
+    else{
+        $title="C0FF33";
+    }
+    echo '
+        <!DOCTYPE html>
+        <html lang="en">
+        <head>
+            <meta charset="UTF-8">
+            <meta name="viewport" content="width=device-width, initial-scale=1.0">
+            <title>'.$_SESSION['name'].'</title>
+            <link rel="stylesheet" href="./style.css">
+        </head>
+        <body>
+            <h1 class="Margin-4 FontSize-4">
+                <a href="./index.php">C0FF33</a>
+            </h1>
+            <main class="Margin-4 Padding-2">
+        ';
+}
 
 function kafelek($id, $name, $type){
     echo '
@@ -42,12 +65,6 @@ function get_stuff($type_changer=null){
         die("Connection failed: " . mysqli_connect_error());
     }
 
-        // query for the SQL request from H3RB4T4 project
-        // $query="SELECT SUM(score.score) as suma FROM score;";
-        //     $result = mysqli_query($conn, $query);
-        //     while ($row = mysqli_fetch_assoc($result)){
-        //         kafelek(0,'suma.png','Suma miniaczy',$row['suma']);
-        //     }
     type_select();
     if($type_changer!=null){
         // query for the SQL request
@@ -61,29 +78,32 @@ function get_stuff($type_changer=null){
         kafelek($row['place_id'],$row['name'],$row['type']);
     }
 
-    // przykładowy insert z danymi do tabeli:
+    mysqli_close($conn);
+}
 
-    // INSERT INTO places(place_id,name,type,city,street,street_number,note,user_id) VALUES
-	// (null,'Herbaciarnia Kocie Oczy','cafe','Łódź','Piotrkowska',25,'dobra herbata -- kotki',1);
+function get_data($id){
 
+    $conn = db_connect(); // from ./config.php
 
-    // if($type_changer){
-    //     $query="SELECT * FROM score ORDER BY score DESC;";
-    //     $result = mysqli_query($conn, $query);
+    if (!$conn) {
+        // error handling shit
+        die("Connection failed: " . mysqli_connect_error());
+    }
+    
+    // query for the SQL request
+    $query="SELECT * FROM places JOIN users ON places.user_id=users.user_id WHERE places.place_id=".$id.";";
+    $result = mysqli_query($conn, $query);
+    $row = mysqli_fetch_assoc($result);
 
-    //     while ($row = mysqli_fetch_assoc($result)){
-    //         kafelek($row['id'],$row['image'],$row['name'],$row['score']);
-    //     }
-    // }
-    // else{
-    //     $query="SELECT * FROM score ORDER BY id ASC;";
-    //     $result = mysqli_query($conn, $query);
-
-    //     while ($row = mysqli_fetch_assoc($result)){
-    //         admin_kafelek($row['id'],$row['image'],$row['name'],$row['score']);
-    //     }
-    // }
-
+        $_SESSION['id']                 = $row['place_id'];
+        $_SESSION['name']               = $row['name'];
+        $_SESSION['type']               = $row['type'];
+        $_SESSION['city']               = $row['city'];
+        $_SESSION['street']             = $row['street'];
+        $_SESSION['street_number']      = $row['street_number'];
+        $_SESSION['note']               = $row['note'];
+        $_SESSION['user_id']            = $row['user_id'];
+    
     mysqli_close($conn);
 }
 
@@ -208,48 +228,6 @@ function check_if_admin() {
 function przekieruj($url) {
     header("Location: $url");
     exit;
-}
-
-function get_data($id){
-
-    $conn = db_connect(); // from ./config.php
-
-    if (!$conn) {
-        // error handling shit
-        die("Connection failed: " . mysqli_connect_error());
-    }
-    
-    // query for the SQL request
-    $query="SELECT * FROM places JOIN users ON places.user_id=users.user_id WHERE places.place_id=".$id.";";
-    $result = mysqli_query($conn, $query);
-    $row = mysqli_fetch_assoc($result);
-
-        $_SESSION['id']                 = $row['place_id'];
-        $_SESSION['name']               = $row['name'];
-        $_SESSION['type']               = $row['type'];
-        $_SESSION['city']               = $row['city'];
-        $_SESSION['street']             = $row['street'];
-        $_SESSION['street_number']      = $row['street_number'];
-        $_SESSION['note']               = $row['note'];
-        $_SESSION['user_id']            = $row['user_id'];
-    
-    mysqli_close($conn);
-}
-
-function get_place_header(){
-    echo '
-        <!DOCTYPE html>
-        <html lang="en">
-        <head>
-            <meta charset="UTF-8">
-            <meta name="viewport" content="width=device-width, initial-scale=1.0">
-            <title>'.$_SESSION['name'].'</title>
-            <link rel="stylesheet" href="./style.css">
-        </head>
-        <body>
-            <h1 class="Margin-4 FontSize-5 Uppercase">'.$_SESSION['name'].'</h1>
-            <main class="Margin-4 Padding-2">
-        ';
 }
 
 ?>
