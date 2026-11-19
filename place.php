@@ -10,9 +10,11 @@ require_once('./functions.php');
         }
         get_header();
 
-        // place_shower($_GET['id']);
+        if($_SESSION['error']==200){
+            place_shower($_GET['id']);
+        }
         ?>
-        
+
     </main>
 </body>
 </html>

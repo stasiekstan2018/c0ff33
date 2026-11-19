@@ -105,24 +105,89 @@ function get_data($id){
 
     if(in_array($id,$id_list)){
         // query for the SQL request
-        $query="SELECT * FROM places JOIN users ON places.user_id=users.user_id WHERE places.place_id=".$id.";";
+        $query="SELECT * FROM places JOIN users ON places.user_id=users.user_id JOIN place_type ON places.type=place_type.type_id WHERE places.place_id=".$id.";";
         $result = mysqli_query($conn, $query);
         $row = mysqli_fetch_assoc($result);
     
             $_SESSION['id']                 = $row['place_id'];
             $_SESSION['name']               = $row['name'];
             $_SESSION['type']               = $row['type'];
+            $_SESSION['type_name']          = $row['type_name'];
             $_SESSION['city']               = $row['city'];
             $_SESSION['street']             = $row['street'];
             $_SESSION['street_number']      = $row['street_number'];
             $_SESSION['note']               = $row['note'];
             $_SESSION['user_id']            = $row['user_id'];
+            $_SESSION["username"]               = $row['username'];
     }
     else{
         $_SESSION['error']=404;
     }
     
     mysqli_close($conn);
+}
+
+function get_reviews(){
+    $conn = db_connect(); // from ./config.php
+
+    if (!$conn) {
+        // error handling shit
+        die("Connection failed: " . mysqli_connect_error());
+    }
+    $query="SELECT * FROM reviews JOIN users ON users.user_id=reviews.review_user_id WHERE reviews.review_place_id=".$_SESSION['id'].";";
+    $result = mysqli_query($conn, $query);
+    while ($row = mysqli_fetch_assoc($result)){
+        echo '
+        <tr>
+            <th>
+                '.$row["username"].'
+            </th>
+            <th>
+                '.$row["review_value"].'
+            </th>
+        </tr>
+        ';
+    }
+}
+
+function place_shower(){
+    $conn = db_connect(); // from ./config.php
+
+    if (!$conn) {
+        // error handling shit
+        die("Connection failed: " . mysqli_connect_error());
+    }
+    echo '
+        <h3>'.$_SESSION['city'].'<br>'.$_SESSION['street'].' '.$_SESSION['street_number'].'</h3>
+        <h2>'.$_SESSION["name"].'</h2>
+        <ul>
+            <li>'.$_SESSION["type_name"].'</li>
+        </ul>
+        <section class="Flex JustSpaceBetween Padding-2 Margin-1 DarkBg FlexColumn">
+            <p class="FontSize-2 Margin-1">'.$_SESSION["note"].'</p>
+            <p class="FontSize-1 Margin-1">Autor: '.$_SESSION["username"].'</p>
+        </section>
+        ';
+    $query="SELECT ROUND(AVG(reviews.review_value),0) AS average FROM reviews WHERE reviews.review_place_id=".$_SESSION['id'].";";
+    $result = mysqli_query($conn, $query);
+    $row = mysqli_fetch_assoc($result);
+    echo '
+        <section class="Flex JustSpaceBetween AlignCenter Padding-2 Margin-1 DarkBg FlexColumn">
+            <h2 class="LightCol Margin-0">Reviews</h2>
+            <p>Average review: '.$row["average"].'</p>
+            <br>
+            <p>Detailed reviews:</p>
+            <table>
+                <tr>
+                    <th>Username</th>
+                    <th>Review (1-100)</th>
+                </tr>
+                ';
+    get_reviews();
+    echo '
+            </table>
+        </section>
+        ';
 }
 
 function user_login($login, $pass){

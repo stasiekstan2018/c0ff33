@@ -1,11 +1,15 @@
 :root{
     /* --background-color:red; */
-    --background-color:#3d2c24;
-    --background-color-inner:#665146; 
-    --background-color-between:#e8e3e0;
+    --dark:#3d2c24;
+    --light:#665146;
+    --very-light:#e8e3e0;
+    --background-color:var(--dark);
+    --background-color-inner:var(--light); 
+    --background-color-between:var(--very-light);
     --text-color:var(--background-color-between);
     --text-color-title:var(--background-color-inner);
     --border-radius:10px;
+    --table-border-color:var(--very-light);
 }
 *{
     padding: 0;
@@ -36,12 +40,26 @@ input{
     border-color: var(--background-color-between);
     border-style: solid;
 }
-h1{
+h1,h3{
     background-color: var(--background-color-between);
     color: var(--text-color-title);
     padding: 1vw;
     width: fit-content;
     border-radius: var(--border-radius);
+}
+h2{
+    font-size: 4em;
+    margin-left: 5vw;
+}
+h3{
+    float: right;
+}
+li{
+    font-size: 1.5em;
+    margin-left: 7vw;
+}
+li,h2{
+    color: var(--text-color-title);
 }
 h1 a{
     color: var(--text-color-title);
@@ -53,6 +71,14 @@ a{
 a::after{
     color: var(--text-color);
 }
+table{
+    width: 25vw;
+}
+td,th{
+    text-align: center;
+    border: 2px solid var(--table-border-color);
+    border-color: var(--table-border-color);
+}
 
 .Uppercase{
     text-transform: uppercase;
@@ -62,6 +88,9 @@ a::after{
 }
 .FlexColumn{
     flex-direction: column;
+}
+.LightCol{
+    color: var(--very-light);
 }
 .LightBg{
     background-color: var(--background-color-between);
@@ -110,6 +139,9 @@ a::after{
     padding-right: 2vw;
     padding-top: 2vh;
     padding-bottom: 2vh;
+}
+.Margin-0{
+    margin: 0;
 }
 .Margin-1{
     margin-left: 1vw;
