@@ -2,11 +2,14 @@
 require_once('./config.php');
 
 function get_header(){
+    if(!isset($_SESSION)){
+        session_start();
+    }
     if(isset($_SESSION['name'])){
         $title=$_SESSION['name'];
     }
     else{
-        session_start();
+        $_SESSION['error']=200;
         $title="C0FF33";
     }
     echo '
@@ -19,18 +22,37 @@ function get_header(){
             <link rel="stylesheet" href="./style.css">
         </head>
         <body>
+        ';
+        if(!logged_in_check()){
+            $WhatToDo='Login';
+        }
+        else{
+            $WhatToDo="Logout";
+        }
+        echo '
+            <form action="" method="POST">
+                <input type="submit" class="Right FontSize-2-5 Bold Padding-1 Margin-4 LightBg DarkCol" name="'.$WhatToDo.'" value="'.$WhatToDo.'">
+            </form>
+        ';
+        if(isset($_POST['Login'])){
+            przekieruj("login.php");
+        }
+        elseif(isset($_POST['Logout'])){
+            logout();
+        }
+    echo '
             <h1 class="Margin-4 FontSize-4">
                 <a href="./index.php">C0FF33</a>
             </h1>
             <main class="Margin-4 Padding-2">
         ';
         if($_SESSION['error']==404){
-                echo '
-                <section class="Flex JustSpaceBetween AlignCenter Padding-2 Margin-1 DarkBg">
-                    <p class="FontSize-2 Margin-1">Hello there, you\'ve got issues &#128517;</p>
-                </section>
-                ';
-            }
+            echo '
+            <section class="Flex JustSpaceBetween AlignCenter Padding-2 Margin-1 DarkBg">
+                <p class="FontSize-2 Margin-1">Hello there, you\'ve got issues &#128517;</p>
+            </section>
+            ';
+        }
 }
 
 function kafelek($id, $name, $type){
@@ -101,9 +123,13 @@ function get_data($id){
     }
     $query="SELECT places.place_id FROM places;";
     $result = mysqli_query($conn, $query);
-    $id_list = mysqli_fetch_assoc($result);
-
-    if(in_array($id,$id_list)){
+    $id_test=0;
+    while($id_list = mysqli_fetch_assoc($result)){
+        if($id==$id_list['place_id']){
+            $id_test=1;
+        }
+    }
+    if($id_test){
         // query for the SQL request
         $query="SELECT * FROM places JOIN users ON places.user_id=users.user_id JOIN place_type ON places.type=place_type.type_id WHERE places.place_id=".$id.";";
         $result = mysqli_query($conn, $query);
@@ -171,23 +197,36 @@ function place_shower(){
     $query="SELECT ROUND(AVG(reviews.review_value),0) AS average FROM reviews WHERE reviews.review_place_id=".$_SESSION['id'].";";
     $result = mysqli_query($conn, $query);
     $row = mysqli_fetch_assoc($result);
-    echo '
-        <section class="Flex JustSpaceBetween AlignCenter Padding-2 Margin-1 DarkBg FlexColumn">
-            <h2 class="LightCol Margin-0">Reviews</h2>
-            <p>Average review: '.$row["average"].'</p>
-            <br>
-            <p>Detailed reviews:</p>
-            <table>
-                <tr>
-                    <th>Username</th>
-                    <th>Review (1-100)</th>
-                </tr>
-                ';
-    get_reviews();
-    echo '
-            </table>
-        </section>
-        ';
+    // if(count($row)==0){
+    //     echo 'pizda';
+    // }
+    if($row['average']!=''){
+        echo '
+            <section class="Flex JustSpaceBetween AlignCenter Padding-2 Margin-1 DarkBg FlexColumn">
+                <h2 class="LightCol Margin-0">Reviews</h2>
+                <p>Average review: '.$row["average"].'</p>
+                <br>
+                <p>Detailed reviews:</p>
+                <table>
+                    <tr>
+                        <th>Username</th>
+                        <th>Review (1-100)</th>
+                    </tr>
+                    ';
+        get_reviews();
+        echo '
+                </table>
+            </section>
+            ';
+    }
+    else{
+        echo '
+            <section class="Flex JustSpaceBetween AlignCenter Padding-2 Margin-1 DarkBg FlexColumn">
+                <h2 class="LightCol Margin-0">Reviews</h2>
+                <p>No Reviews available</p>
+            </section>
+            ';
+    }
 }
 
 function user_login($login, $pass){
