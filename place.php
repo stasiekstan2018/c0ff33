@@ -6,8 +6,7 @@ require_once('./functions.php');
             get_data($_GET['id']);
         }
         else{
-            header("Location: ./index.php");
-            die();
+            $_SESSION['error']=404;
         }
         get_header();
 

@@ -6,6 +6,7 @@ function get_header(){
         $title=$_SESSION['name'];
     }
     else{
+        session_start();
         $title="C0FF33";
     }
     echo '
@@ -14,7 +15,7 @@ function get_header(){
         <head>
             <meta charset="UTF-8">
             <meta name="viewport" content="width=device-width, initial-scale=1.0">
-            <title>'.$_SESSION['name'].'</title>
+            <title>'.$title.'</title>
             <link rel="stylesheet" href="./style.css">
         </head>
         <body>
@@ -23,6 +24,13 @@ function get_header(){
             </h1>
             <main class="Margin-4 Padding-2">
         ';
+        if($_SESSION['error']==404){
+                echo '
+                <section class="Flex JustSpaceBetween AlignCenter Padding-2 Margin-1 DarkBg">
+                    <p class="FontSize-2 Margin-1">Hello there, you\'ve got issues &#128517;</p>
+                </section>
+                ';
+            }
 }
 
 function kafelek($id, $name, $type){
@@ -58,6 +66,7 @@ function type_select(){
 }
 
 function get_stuff($type_changer=null){
+    $_SESSION['error']=200;
     $conn = db_connect(); // from ./config.php
 
     if (!$conn) {
@@ -82,6 +91,7 @@ function get_stuff($type_changer=null){
 }
 
 function get_data($id){
+    $_SESSION['error']=200;
 
     $conn = db_connect(); // from ./config.php
 
@@ -89,20 +99,28 @@ function get_data($id){
         // error handling shit
         die("Connection failed: " . mysqli_connect_error());
     }
-    
-    // query for the SQL request
-    $query="SELECT * FROM places JOIN users ON places.user_id=users.user_id WHERE places.place_id=".$id.";";
+    $query="SELECT places.place_id FROM places;";
     $result = mysqli_query($conn, $query);
-    $row = mysqli_fetch_assoc($result);
+    $id_list = mysqli_fetch_assoc($result);
 
-        $_SESSION['id']                 = $row['place_id'];
-        $_SESSION['name']               = $row['name'];
-        $_SESSION['type']               = $row['type'];
-        $_SESSION['city']               = $row['city'];
-        $_SESSION['street']             = $row['street'];
-        $_SESSION['street_number']      = $row['street_number'];
-        $_SESSION['note']               = $row['note'];
-        $_SESSION['user_id']            = $row['user_id'];
+    if(in_array($id,$id_list)){
+        // query for the SQL request
+        $query="SELECT * FROM places JOIN users ON places.user_id=users.user_id WHERE places.place_id=".$id.";";
+        $result = mysqli_query($conn, $query);
+        $row = mysqli_fetch_assoc($result);
+    
+            $_SESSION['id']                 = $row['place_id'];
+            $_SESSION['name']               = $row['name'];
+            $_SESSION['type']               = $row['type'];
+            $_SESSION['city']               = $row['city'];
+            $_SESSION['street']             = $row['street'];
+            $_SESSION['street_number']      = $row['street_number'];
+            $_SESSION['note']               = $row['note'];
+            $_SESSION['user_id']            = $row['user_id'];
+    }
+    else{
+        $_SESSION['error']=404;
+    }
     
     mysqli_close($conn);
 }
