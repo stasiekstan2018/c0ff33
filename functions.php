@@ -25,13 +25,17 @@ function get_header(){
         ';
         if(!logged_in_check()){
             $WhatToDo='Login';
+            $username='';
         }
         else{
             $WhatToDo="Logout";
+            $username='<h3 class="Right FontSize-1 Bold Padding-1 Margin-4 LightBg DarkCol">'.$_SESSION['username'].'</h3>';
         }
+
         echo '
             <form action="" method="POST">
                 <input type="submit" class="Right FontSize-2-5 Bold Padding-1 Margin-4 LightBg DarkCol" name="'.$WhatToDo.'" value="'.$WhatToDo.'">
+                '.$username.'
             </form>
         ';
         if(isset($_POST['Login'])){
@@ -135,16 +139,16 @@ function get_data($id){
         $result = mysqli_query($conn, $query);
         $row = mysqli_fetch_assoc($result);
     
-            $_SESSION['id']                 = $row['place_id'];
-            $_SESSION['name']               = $row['name'];
-            $_SESSION['type']               = $row['type'];
-            $_SESSION['type_name']          = $row['type_name'];
-            $_SESSION['city']               = $row['city'];
-            $_SESSION['street']             = $row['street'];
-            $_SESSION['street_number']      = $row['street_number'];
-            $_SESSION['note']               = $row['note'];
-            $_SESSION['user_id']            = $row['user_id'];
-            $_SESSION["username"]               = $row['username'];
+            $_SESSION['place']['id']                 = $row['place_id'];
+            $_SESSION['place']['name']               = $row['name'];
+            $_SESSION['place']['type']               = $row['type'];
+            $_SESSION['place']['type_name']          = $row['type_name'];
+            $_SESSION['place']['city']               = $row['city'];
+            $_SESSION['place']['street']             = $row['street'];
+            $_SESSION['place']['street_number']      = $row['street_number'];
+            $_SESSION['place']['note']               = $row['note'];
+            $_SESSION['place']['user_id']            = $row['user_id'];
+            $_SESSION['place']["username"]= $row['username'];
     }
     else{
         $_SESSION['error']=404;
@@ -160,7 +164,7 @@ function get_reviews(){
         // error handling shit
         die("Connection failed: " . mysqli_connect_error());
     }
-    $query="SELECT * FROM reviews JOIN users ON users.user_id=reviews.review_user_id WHERE reviews.review_place_id=".$_SESSION['id'].";";
+    $query="SELECT * FROM reviews JOIN users ON users.user_id=reviews.review_user_id WHERE reviews.review_place_id=".$_SESSION['place']['id'].";";
     $result = mysqli_query($conn, $query);
     while ($row = mysqli_fetch_assoc($result)){
         echo '
@@ -184,26 +188,54 @@ function place_shower(){
         die("Connection failed: " . mysqli_connect_error());
     }
     echo '
-        <h3>'.$_SESSION['city'].'<br>'.$_SESSION['street'].' '.$_SESSION['street_number'].'</h3>
-        <h2>'.$_SESSION["name"].'</h2>
+        <h3>'.$_SESSION['place']['city'].'<br>'.$_SESSION['place']['street'].' '.$_SESSION['place']['street_number'].'</h3>
+        <h2>'.$_SESSION['place']["name"].'</h2>
         <ul>
-            <li>'.$_SESSION["type_name"].'</li>
+            <li>'.$_SESSION['place']["type_name"].'</li>
         </ul>
         <section class="Flex JustSpaceBetween Padding-2 Margin-1 DarkBg FlexColumn">
-            <p class="FontSize-2 Margin-1">'.$_SESSION["note"].'</p>
-            <p class="FontSize-1 Margin-1">Autor: '.$_SESSION["username"].'</p>
+            <h2 class="LightCol Margin-0">Description/notes</h2>
+            <p class="FontSize-2 Margin-1">'.$_SESSION['place']["note"].'</p>
+            <p class="FontSize-1 Margin-1">Autor: '.$_SESSION['place']["username"].'</p>
         </section>
         ';
-    $query="SELECT ROUND(AVG(reviews.review_value),0) AS average FROM reviews WHERE reviews.review_place_id=".$_SESSION['id'].";";
+    $query="SELECT ROUND(AVG(reviews.review_value),0) AS average FROM reviews WHERE reviews.review_place_id=".$_SESSION['place']['id'].";";
     $result = mysqli_query($conn, $query);
     $row = mysqli_fetch_assoc($result);
-    // if(count($row)==0){
-    //     echo 'pizda';
-    // }
+    if(logged_in_check() && is_allowed()){
+        if(check_if_has_reviews($_SESSION["user_id"])){
+            $edit_add=0;
+            $edit_add_text="Change a Review";
+            $placeholder='value="'.get_single_review($_SESSION['place']["id"], $_SESSION['user_id'])['review_value'].'"';
+
+        }
+        else{
+            $edit_add=1;
+            $edit_add_text="Add a Review";
+            $placeholder='placeholder="add a review"';
+        }
+        $ReviewHeader='
+            <form method="POST" action="" class="Fill AlignCenter Margin-0">
+                    <input type="submit" class="Margin-2 Padding-2 Right LightBg DarkCol Width-10vw FontSize-1 Bold Center" value="'.$edit_add_text.'" name="action">
+                    <input type="number" class="Margin-2 Padding-2 Right LightBg DarkCol Width-10vw FontSize-1 Bold" min="0" max="100" '.$placeholder.' name="review_val">
+            </form>
+            <h2 class="LightCol Center Margin-0">Reviews</h2>
+            ';
+        if(isset($_POST['action'])){
+            $review_val=$_POST['review_val'];
+            change_add_review(intval($edit_add), intval($review_val), intval($_SESSION['user_id']), intval($_SESSION['place']["id"]));
+
+        }
+    }
+    else{
+        $ReviewHeader='
+            <h2 class="LightCol Center Margin-0">Reviews</h2>
+            ';
+    }
     if($row['average']!=''){
         echo '
             <section class="Flex JustSpaceBetween AlignCenter Padding-2 Margin-1 DarkBg FlexColumn">
-                <h2 class="LightCol Margin-0">Reviews</h2>
+                '.$ReviewHeader.'
                 <p>Average review: '.$row["average"].'</p>
                 <br>
                 <p>Detailed reviews:</p>
@@ -222,10 +254,87 @@ function place_shower(){
     else{
         echo '
             <section class="Flex JustSpaceBetween AlignCenter Padding-2 Margin-1 DarkBg FlexColumn">
-                <h2 class="LightCol Margin-0">Reviews</h2>
+                '.$ReviewHeader.'
                 <p>No Reviews available</p>
             </section>
             ';
+    }
+}
+
+function check_if_has_reviews($id_data){
+    $conn = db_connect(); // from ./config.php
+
+    if (!$conn) {
+        // error handling shit
+        die("Connection failed: " . mysqli_connect_error());
+    }
+    $query="SELECT * FROM reviews WHERE reviews.review_user_id=".$id_data.";";
+    $result = mysqli_query($conn, $query);
+    $row = mysqli_fetch_assoc($result);
+    if($row!=''){
+        return true;
+    }
+    else{
+        return false;
+    }
+}
+
+function get_single_review($place_id, $user_id){
+    $conn = db_connect(); // from ./config.php
+
+    if (!$conn) {
+        // error handling shit
+        die("Connection failed: " . mysqli_connect_error());
+    }
+    $query="SELECT * FROM reviews WHERE reviews.review_user_id=".$user_id." AND reviews.review_place_id=".$place_id.";";
+    $result = mysqli_query($conn, $query);
+    $row = mysqli_fetch_assoc($result);
+    if($row!=''){
+        return $row;
+    }
+    else{
+        return "0";
+    }
+}
+
+function change_add_review($edit_add, $review_val, $user_id, $place_id){
+    $db=db_connect();
+    // $edit_add:
+    //      0 — change
+    //      1 — add
+    // 
+    // $review_val:
+    //      - value of the review to be added
+
+    if($edit_add){
+        $sql = "INSERT INTO reviews (review_id, review_place_id, review_user_id, review_value) 
+                VALUES (null, ? , ? , ? );";
+        $stmt = mysqli_prepare($db, $sql);
+        
+        mysqli_stmt_bind_param($stmt, "iii", $place_id, $user_id, $review_val);
+    }
+    else{
+        // echo get_single_review($place_id, $user_id);
+        $review=get_single_review($place_id, $user_id)['review_value'];
+        $review_id=get_single_review($place_id, $user_id)['review_id'];
+        if($review==$review_val){
+            return true;
+        }
+        else{
+            $sql = "UPDATE reviews
+                SET reviews.review_value = ?
+                WHERE reviews.review_id=?;";
+            $stmt = mysqli_prepare($db, $sql);
+        
+            mysqli_stmt_bind_param($stmt, "ii", $review_val, $review_id);
+        }
+    }
+    
+    if (mysqli_stmt_execute($stmt)) {
+        przekieruj('#');
+    } else {
+        mysqli_close($db);
+        return "error: " . mysqli_error($db);
     }
 }
 
@@ -247,7 +356,7 @@ function user_login($login, $pass){
         return "Incorrect password";
     }
     $_SESSION['user_id']         = $user['user_id'];
-    $_SESSION['login']           = $user['login'];
+    $_SESSION['username']        = $user['username'];
     $_SESSION['is_allowed']      = $user['is_allowed'];
     $_SESSION['is_admin']        = $user['is_admin'];
     $_SESSION['logged']          = true;
@@ -257,13 +366,34 @@ function user_login($login, $pass){
     
 }
 
-function logged_in_check() {
-    if (!isset($_SESSION['logged']) || $_SESSION['logged'] !== true) {
-        // header("Location: login.php");
-        // exit;
+function is_allowed(){
+    if (!isset($_SESSION['is_allowed']) || $_SESSION['is_allowed'] !== 1) {
         return false;
     }
     else{
+        return true;
+    }
+}
+
+function logged_in_check() {
+    if (!isset($_SESSION['logged']) || $_SESSION['logged'] !== true) {
+        return false;
+    }
+    else{
+        $db=db_connect();
+
+        $sql= mysqli_prepare($db, "SELECT * FROM users WHERE username = ?");
+        mysqli_stmt_bind_param($sql, "s", $login);
+        mysqli_stmt_execute($sql);
+        $result = mysqli_stmt_get_result($sql);
+        $user = mysqli_fetch_assoc($result);
+        if ($user === null) {
+            mysqli_close($db);
+            return "User $login not found";
+        }
+        if($user['id']!=$_SESSION['id']){
+            logout();
+        }
         return true;
     }
 }

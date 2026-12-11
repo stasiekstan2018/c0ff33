@@ -1,7 +1,7 @@
 <?php
 require_once('./config.php');
 require_once('./functions.php');
-
+$_SESSION['name']=null;
 get_header();
 
         $type='null';

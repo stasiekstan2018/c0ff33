@@ -124,6 +124,9 @@ td,th{
 .Right{
     float: right;
 }
+.Center{
+    text-align: center;
+}
 .Flex{
     display: flex;
 }
@@ -148,6 +151,9 @@ td,th{
     padding-right: 2vw;
     padding-top: 2vh;
     padding-bottom: 2vh;
+}
+.MarginAuto{
+    margin: auto;
 }
 .Margin-0{
     margin: 0;
@@ -191,8 +197,10 @@ td,th{
 .Width-10vw{
     width: 10vw;
 }
+.Fill{
+    width: 100%;
+}
 
 /* .TEST{
-    flex-wrap: wrap;
-    justify-content: space-around;
+    align-self: flex-end;
 } */
