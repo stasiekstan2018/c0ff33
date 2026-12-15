@@ -282,10 +282,6 @@ function check_if_has_reviews($id_data){
 function get_single_review($place_id, $user_id){
     $conn = db_connect(); // from ./config.php
 
-    if (!$conn) {
-        // error handling shit
-        die("Connection failed: " . mysqli_connect_error());
-    }
     $query="SELECT * FROM reviews WHERE reviews.review_user_id=".$user_id." AND reviews.review_place_id=".$place_id.";";
     $result = mysqli_query($conn, $query);
     $row = mysqli_fetch_assoc($result);

@@ -25,6 +25,25 @@ function db_not_connect(){
     return $connection;
 }
 
+function db_create_step($query, $comment){
+    $conn=db_connect();
+    $result = mysqli_query($conn, $query);
+    if(!$result){
+        echo "error in the query: ".$query;
+        echo "error: ".mysqli_error($conn);
+        mysqli_close($conn);
+        return false;
+    }
+    echo "<br>".$comment." ok";
+    mysqli_close($conn);
+}
 
+function db_create($query, $comment){
+    $i=1;
+    while(isset($query[$i])){
+        db_create_step($query[$i], $comment[$i]);
+        $i+=1;
+    }
+}
 
 ?>

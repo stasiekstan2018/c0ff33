@@ -26,6 +26,7 @@ body{
 main{
     background-color: var(--background-color-between);
     border-radius: var(--border-radius);
+    color: var(--text-color-title);
 }
 section{
     border-color: var(--background-color-inner);
